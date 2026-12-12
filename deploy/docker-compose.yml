@@ -1,0 +1,22 @@
+# VPS deployment: Caddy terminates HTTPS (automatic Let's Encrypt) in front of the MCP server.
+# Usage (from repo root):  DOMAIN=mail-mcp.example.com docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  qqmail-mcp:
+    build: ..
+    env_file: ../.env
+    restart: unless-stopped
+    expose: ["8000"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN to your public hostname}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [qqmail-mcp]
+
+volumes:
+  caddy_data:

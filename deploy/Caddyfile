@@ -1,0 +1,6 @@
+{$DOMAIN} {
+	# Do not enable access logging here: the request path contains the secret token.
+	reverse_proxy qqmail-mcp:8000 {
+		flush_interval -1
+	}
+}
